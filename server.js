@@ -1,10 +1,13 @@
-const express = require("express");
-const bodyParser = require("body-parser");
-const mineflayer = require("mineflayer");
+const { Client, GatewayIntentBits } = require('discord.js');
+const mineflayer = require('mineflayer');
 
-const app = express();
-
-app.use(bodyParser.json());
+const client = new Client({
+    intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent
+    ]
+});
 
 const bot = mineflayer.createBot({
     host: "tubasa82_kikaku.aternos.me",
@@ -12,49 +15,32 @@ const bot = mineflayer.createBot({
     username: "DoneruBot"
 });
 
-bot.on("spawn", () => {
-    console.log("Bot接続成功");
-});
+client.on('messageCreate', message => {
 
-bot.on("error", (err) => {
-    console.log(err);
-});
+    if(message.channel.name !== "doneru") return;
 
-app.post("/doneru", (req, res) => {
+    const text = message.content;
 
-    const amount = req.body.amount;
-    const name = req.body.name || "匿名";
+    console.log(text);
 
-    console.log(`${name} が ${amount}円`);
+    // 4000円
+    if(text.includes("4000")){
 
-    // 100円
-    if(amount >= 100){
-        bot.chat('/summon zombie ~ ~ ~');
-    }
+        bot.chat('/summon wither ~ ~ ~');
 
-    // 500円
-    if(amount >= 500){
-        bot.chat('/summon creeper ~ ~ ~');
+        bot.chat('/title @a title {"text":"ウィザー召喚！","color":"red"}');
     }
 
     // 2000円
-    if(amount >= 2000){
+    if(text.includes("2000")){
         bot.chat('/summon warden ~ ~ ~');
     }
 
-    // 4000円
-    if(amount >= 4000){
-        bot.chat('/summon wither ~ ~ ~');
-        bot.chat(`/title @a title {"text":"${name} がウィザー召喚！","color":"red"}`);
+    // 500円
+    if(text.includes("500")){
+        bot.chat('/summon creeper ~ ~ ~');
     }
 
-    res.sendStatus(200);
 });
 
-app.get("/", (req, res) => {
-    res.send("Doneru Bot 起動中");
-});
-
-app.listen(3000, () => {
-    console.log("Webhook待機中");
-});
+client.login("MTUwNDc5NTA5MTY2NTk0ODcyMg.GTMgAd.Kvo096XwE83dN0GnDegyaq-iR85JSUvrZItTtE");
